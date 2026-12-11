@@ -175,12 +175,12 @@ CUENTAS = [
             'cuentaElectronica': 2494,
             'mecanismo' : {
 
-                'menudeo' : (2000, 'C'),  # C = Cash, E = Electronica
-                'intervencion' : None
+                'menudeo' : (None, 'C'),  # C = Cash, E = Electronica
+                'intervencion' : 100000
 
             }
         },
-        'inicio': {'usuario': 'fernandovj7', 'contrasena': 'H700*diefer*', 'id': 'Fer'},
+        'inicio': {'usuario': 'fernandovj7', 'contrasena': 'H900*diefer*', 'id': 'Fer'},
         'preguntas': {'PreguntaUnica': True, 'RespuestaUnica': "Salsa"}
     },
     ## Elizabeth
@@ -374,7 +374,9 @@ CUENTAS = [
     ## Karen
     {
         'nombre_id': 'KAREN',
-        'activo': False,
+        'activo': True,
+        'comprados': 0,
+        'saldo': 60,
         'datos': {
             '2_Cuentas': False, 'cuenta': 'corriente', 'nombre': 'KAREN',
             'CHAT_ID': '@none', 'Monto': 2000,
@@ -387,7 +389,7 @@ CUENTAS = [
 
             }
         },
-        'inicio': {'usuario': 'karenlucena31', 'contrasena': 'Dios.1234', 'id': 'KAREN'},
+        'inicio': {'usuario': 'karenlucena31', 'contrasena': 'Emanuel.2503', 'id': 'KAREN'},
         'preguntas': {
             'PreguntaUnica': True,
             'RespuestaUnica': "karen"
@@ -397,6 +399,8 @@ CUENTAS = [
     {
         'nombre_id': 'Deleit',
         'activo': False,
+        'comprados': 0,
+        'saldo': 120,
         'datos': {
             '2_Cuentas': False, 'cuenta': 'ahorro', 'nombre': 'Deleit',
             'CHAT_ID': None, 'Monto': 2000,
@@ -409,13 +413,15 @@ CUENTAS = [
 
             },   
         },
-        'inicio': {'usuario': 'deleitmolina08', 'contrasena': 'Asterisc0*', 'id': 'Deleit'},
+        'inicio': {'usuario': 'deleitmolina08', 'contrasena': 'Laclav3.', 'id': 'Deleit'},
         'preguntas': {'PreguntaUnica': True, 'RespuestaUnica': "Gera"}
     },
     ## Juan Medina (papá de Raymond)
     {
         'nombre_id': 'pRAY',
         'activo': False,
+        'comprados' : 0,
+        'saldo' : 60,
         'datos': {
             '2_Cuentas': True, 'cuenta': 'ahorro', 'nombre': 'pRAY',
             'CHAT_ID': '@none', 'Monto': 2000,
@@ -423,8 +429,8 @@ CUENTAS = [
             'cuentaElectronica': 3601,
             'mecanismo' : {
             
-                'menudeo' : (2000, 'C'),  # C = Cash, E = Electronica
-                'intervencion' : 100000
+                'menudeo' : (None, 'C'),  # C = Cash, E = Electronica
+                'intervencion' : 1000
 
             },   
         },
@@ -435,6 +441,8 @@ CUENTAS = [
     {
         'nombre_id': 'RAY',
         'activo': False,
+        'comprados' : 0,
+        'saldo' : 60,
         'datos': {
             '2_Cuentas': False, 'cuenta': 'corriente', 'nombre': 'RAY',
             'CHAT_ID': '@none', 'Monto': 2000,
@@ -443,17 +451,19 @@ CUENTAS = [
             'mecanismo' : {
             
                 'menudeo' : (None, 'C'),  # C = Cash, E = Electronica
-                'intervencion' : None
+                'intervencion' : 100000
 
             },   
         },
-        'inicio': {'usuario': 'raymondm', 'contrasena': 'Haziel*9', 'id': 'RAY'},
+        'inicio': {'usuario': 'raymondm', 'contrasena': 'Haziel*8', 'id': 'RAY'},
         'preguntas': {'PreguntaUnica': True, 'RespuestaUnica': "marbelys"}
     },
     ## Hildemary
     {
         'nombre_id': 'HILDE',
         'activo': False,
+        'comprados' : 0,
+        'saldo' : 60,
         'datos': {
             '2_Cuentas': False, 'cuenta': 'corriente', 'nombre': 'HILDE',
             'CHAT_ID': '@none', 'Monto': 2000,
@@ -462,11 +472,11 @@ CUENTAS = [
             'mecanismo' : {
             
                 'menudeo' : (None, 'C'),  # C = Cash, E = Electronica
-                'intervencion' : None
+                'intervencion' : 100000
 
             },   
         },
-        'inicio': {'usuario': 'tomas2318', 'contrasena': 'Dios1401.', 'id': 'HILDE'},
+        'inicio': {'usuario': 'tomas2318', 'contrasena': 'Dios1401*', 'id': 'HILDE'},
         'preguntas': {'PreguntaUnica': True, 'RespuestaUnica': "Grisel"}
     },
     ## NIURKARIS
@@ -480,7 +490,7 @@ CUENTAS = [
             'cuentaElectronica': 3628,
             'mecanismo' : {
             
-                'menudeo' : (None, 'C'),  # C = Cash, E = Electronica
+                'menudeo' : (2000, 'C'),  # C = Cash, E = Electronica
                 'intervencion' : None
 
             },   
@@ -492,6 +502,8 @@ CUENTAS = [
     {
             'nombre_id': 'MAYE',
             'activo': False,
+            'comprados': 0,
+            'saldo': 60,
             'datos': {
                 '2_Cuentas': False, 'cuenta': 'corriente', 'nombre': 'MAYE',
                 'CHAT_ID': '@none', 'Monto': 2000,
@@ -504,13 +516,15 @@ CUENTAS = [
 
                 },   
             },
-            'inicio': {'usuario': 'mayelinromero', 'contrasena': '12Noviembre*', 'id': 'MAYE'},
+            'inicio': {'usuario': 'mayelinromero', 'contrasena': 'Hijos0412.', 'id': 'MAYE'},
             'preguntas': {'PreguntaUnica': True, 'RespuestaUnica': "maye"}
     },     
     ## MIGUEL LUGO
     {
             'nombre_id': 'MIGUEL',
             'activo': False,
+            'comprados': 0,
+            'saldo': 60,
             'datos': {
                 '2_Cuentas': False, 'cuenta': 'corriente', 'nombre': 'MIGUEL',
                 'CHAT_ID': '@none',
@@ -518,12 +532,12 @@ CUENTAS = [
                 'cuentaElectronica': 3768,
                 'mecanismo' : {
                 
-                    'menudeo' : (2000, 'C'),  # C = Cash, E = Electronica
-                    'intervencion' : None
+                    'menudeo' : (None, 'C'),  # C = Cash, E = Electronica
+                    'intervencion' : 100000
     
                 },
             },
-            'inicio': {'usuario': 'arneirys14', 'contrasena': 'Arneirys35*', 'id': 'MIGUEL'},
+            'inicio': {'usuario': 'arneirys14', 'contrasena': 'Wever40*', 'id': 'MIGUEL'},
             'preguntas': {'PreguntaUnica': True, 'RespuestaUnica': "miguel"}
     },
     ## JOSELIN AGUIAR
@@ -548,7 +562,9 @@ CUENTAS = [
     ## Nahomi
     {
             'nombre_id': 'NAHOMI',
-            'activo': True,
+            'activo': False,
+            'comprados' : 0,
+            'saldo' : 20,
             'datos': {
                 '2_Cuentas': False, 'cuenta': 'corriente', 'nombre': 'NAHOMI',
                 'CHAT_ID': '@none', 'Monto': 2000,
@@ -561,13 +577,15 @@ CUENTAS = [
 
                 },   
             },
-            'inicio': {'usuario': '5434642125691588', 'contrasena': 'Bendecida7**', 'id': 'NAHOMI'},
+            'inicio': {'usuario': '5434642125691588', 'contrasena': 'Bendecida1*', 'id': 'NAHOMI'},
             'preguntas': {'PreguntaUnica': True, 'RespuestaUnica': "Samir"}
     },
     ## DAMARIS
     {
             'nombre_id': 'DAMARIS',
             'activo': False,
+            'comprados' : 0,
+            'saldo' : 100, ## Mas 20 de ella
             'datos': {
                 '2_Cuentas': False, 'cuenta': 'corriente', 'nombre': 'DAMARIS',
                 'CHAT_ID': '@none',
@@ -644,6 +662,8 @@ CUENTAS = [
     {
             'nombre_id': 'RAIMER',
             'activo': False,
+            'comprados' : 0,
+            'saldo' : 60,
             'datos': {
                 '2_Cuentas': False, 'cuenta': 'corriente', 'nombre': 'RAIMER',
                 'CHAT_ID': '@none',
@@ -651,8 +671,8 @@ CUENTAS = [
                 'cuentaElectronica': None,
                 'mecanismo' : {
                 
-                    'menudeo' : (2000, 'C'),  # C = Cash, E = Electronica
-                    'intervencion' : None
+                    'menudeo' : (None, 'C'),  # C = Cash, E = Electronica
+                    'intervencion' : 100000
 
                 },
             },
@@ -663,11 +683,36 @@ CUENTAS = [
     {
             'nombre_id': 'Lisbethtabata ',
             'activo': False,
+            'comprados': 0,
+            'saldo': 60,
             'datos': {
-                '2_Cuentas': False, 'cuenta': 'corriente', 'nombre': 'Lisbethtabata ',
+                '2_Cuentas': False, 'cuenta': 'ahorro', 'nombre': 'Lisbethtabata ',
                 'CHAT_ID': '@none',
                 'cuentaCash': 8931,
                 'cuentaElectronica': None,
+                'mecanismo' : {
+    
+                    'menudeo' : (None, 'C'),  # C = Cash, E = Electronica
+                    'intervencion' : 100000
+    
+                },
+            },
+            'inicio': {'usuario': 'Lisbethtabata', 'contrasena': 'Caleb.06', 'id': 'Lisbethtabata'},
+            'preguntas': {'PreguntaUnica': True, 'RespuestaUnica': "dios"},
+            'cedula': '12427176',
+            'nro_de_cuenta' : '01050073790073367508'
+    },
+    ## Wilfredo Camacho 
+    {
+            'nombre_id': 'wilfredo ',
+            'activo': False,
+            'comprados': 0,
+            'saldo': 60,
+            'datos': {
+                '2_Cuentas': False, 'cuenta': 'corriente', 'nombre': 'wilfredo ',
+                'CHAT_ID': '@none',
+                'cuentaCash': 4829,
+                'cuentaElectronica': 4004,
                 'mecanismo' : {
     
                     'menudeo' : (2000, 'C'),  # C = Cash, E = Electronica
@@ -675,10 +720,33 @@ CUENTAS = [
     
                 },
             },
-            'inicio': {'usuario': 'Lisbethtabata', 'contrasena': 'Gianziel.06', 'id': 'RAIMER'},
-            'preguntas': {'PreguntaUnica': True, 'RespuestaUnica': "dios"},
+            'inicio': {'usuario': 'Wilcamacho1', 'contrasena': 'Lucia2026.', 'id': 'Wilcamacho1'},
+            'preguntas': {'PreguntaUnica': True, 'RespuestaUnica': "lucia"},
             'cedula': '12427176',
             'nro_de_cuenta' : '01050073790073367508'
+    },
+    ## ANDITO 
+    {
+            'nombre_id': 'andito ',
+            'activo': False,
+            'comprados': 0,
+            'saldo': 40,
+            'datos': {
+                '2_Cuentas': False, 'cuenta': 'corriente', 'nombre': 'andito ',
+                'CHAT_ID': '@none',
+                'cuentaCash': '0736',
+                'cuentaElectronica': 4004,
+                'mecanismo' : {
+    
+                    'menudeo' : (2000, 'C'),  # C = Cash, E = Electronica
+                    'intervencion' : None
+    
+                },
+            },
+            'inicio': {'usuario': 'Andesogranadillo2', 'contrasena': 'Santiago.02', 'id': 'andito'},
+            'preguntas': {'PreguntaUnica': True, 'RespuestaUnica': "santiago"},
+            'cedula': '',
+            'nro_de_cuenta' : 'xx'
     }
 ]
 
