@@ -93,11 +93,12 @@ PROXYS = {
     'ray' : 'socks5://100.78.148.101:1080',
     'ono1' : 'socks5://100.96.147.59:1080',
     'karen' : 'socks5://100.122.47.58:1080',
+    's7Fernando' : 'http://100.113.225.98:1080',
     'laptop_fernando' : 'socks5://100.80.146.29:1080'
 }
 
 driver = Driver(
-    proxy=PROXYS['ono1'],
+    proxy=PROXYS['s7Fernando'],
     undetectable=modo_uc,
     uc=modo_uc,
     block_images=True,
