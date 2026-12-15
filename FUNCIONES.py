@@ -32,6 +32,10 @@ rutaComprasExitosas = os.path.join(rutaHistorial, 'COMPRAS_EXITOSAS')
 
 init()
 
+def log_consola(etiqueta, mensaje, color=Fore.WHITE):
+    hora = datetime.now().strftime('%H:%M:%S')
+    print(f"{Style.DIM}[{hora}]{Style.RESET_ALL} {color}[{etiqueta}]{Style.RESET_ALL} {mensaje}")
+
 N1 = random.randint(1000, 1200)
 N2 = random.randint(1000, 1200)
 ErrorMD = False
@@ -97,8 +101,19 @@ PROXYS = {
     'laptop_fernando' : 'socks5://100.80.146.29:1080'
 }
 
+
+PROXY_ACTIVO = 'local' 
+USAR_USER_AGENT_TELEFONO = False  # True = emula teléfono y False = navegador normal
+USER_AGENT_TELEFONO = (
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/131.0.0.0 Mobile Safari/537.36"
+)
+
+datos = USAR_USER_AGENT_TELEFONO
+
 driver = Driver(
-    proxy=PROXYS['s7Fernando'],
+    proxy=PROXYS[PROXY_ACTIVO],
     undetectable=modo_uc,
     uc=modo_uc,
     block_images=True,
@@ -118,6 +133,7 @@ wait = WebDriverWait(driver, MAX_WAIT_TIME)
 # ==========================================
 # GESTOR DE SESIÓN Y MONITOR ASÍNCRONO
 # ==========================================
+
 class MercantilSeleniumSession:
     _instance = None
 
@@ -136,7 +152,7 @@ class MercantilSeleniumSession:
         if not self.running:
             self.running = True
             self.tarea_monitor = asyncio.create_task(self._monitor_de_sesion())
-            print("[Monitor] Monitor de sesión activado en segundo plano.")
+            log_consola("MONITOR", "Monitor de sesión activado en segundo plano.", Fore.BLUE + Style.BRIGHT)
 
     async def _monitor_de_sesion(self):
         """Monitorea modales de expiración en segundo plano usando Selenium"""
@@ -154,10 +170,10 @@ class MercantilSeleniumSession:
                         'No has interactuado con nosotros en los últimos minutos.',
                         'Por tu seguridad hemos cerrado esta sesión.'
                     ]:
-                        print('\n[Monitor] Sesión expirada detectada por el monitor.')
+                        log_consola("MONITOR", "Sesión expirada detectada por el monitor.", Fore.RED)
 
                     elif detector == '¿Deseas mantener tu sesión activa?':
-                        print('\n[Monitor] Manteniendo sesión activa...')
+                        log_consola("MONITOR", "Manteniendo sesión activa...", Fore.CYAN)
                         await asyncio.to_thread(self._hacer_click, xpath_btn_mantener)
 
                 except Exception:
@@ -166,7 +182,7 @@ class MercantilSeleniumSession:
                 await asyncio.sleep(3)
 
         except asyncio.CancelledError:
-            print('[Monitor] Monitoreo detenido.')
+            log_consola("MONITOR", "Monitoreo detenido.", Fore.MAGENTA)
 
     def _detectar_modales(self, xpath_err, xpath_conf):
         try:
@@ -195,11 +211,6 @@ class MercantilSeleniumSession:
             await asyncio.gather(self.tarea_monitor, return_exceptions=True)
 
 
-Estadisticas = {
-    'formulario' : 0,
-    'metodos' : [],
-    'horarios' : []
-}
 
 ip = None
 US = None
@@ -217,29 +228,169 @@ def cuenta_regresiva(MIN):
     sys.stdout.write("\r" + " " * 30 + "\r")
     sys.stdout.flush()
 
-def inicio_sesion(Inicio):
+def obtener_user_agent_actual():
+    try:
+        return driver.execute_script("return navigator.userAgent;")
+    except Exception:
+        return "No disponible"
+
+USER_AGENTS_PC = [
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36 Edg/135.0.0.0",
+]
+
+def aplicar_user_agent(aleatorio_pc=False):
+    global US
+    if USAR_USER_AGENT_TELEFONO:
+        driver.execute_cdp_cmd(
+            "Network.setUserAgentOverride",
+            {
+                "userAgent": USER_AGENT_TELEFONO,
+                "platform": "Android",
+                "acceptLanguage": "es-ES,es;q=0.9",
+                "userAgentMetadata": {
+                    "brands": [
+                        {"brand": "Chromium", "version": "131"},
+                        {"brand": "Google Chrome", "version": "131"},
+                        {"brand": "Not_A Brand", "version": "24"},
+                    ],
+                    "fullVersionList": [
+                        {"brand": "Chromium", "version": "131.0.6778.135"},
+                        {"brand": "Google Chrome", "version": "131.0.6778.135"},
+                        {"brand": "Not_A Brand", "version": "24.0.0.0"},
+                    ],
+                    "fullVersion": "131.0.6778.135",
+                    "platform": "Android",
+                    "platformVersion": "14.0.0",
+                    "architecture": "",
+                    "model": "Pixel 8",
+                    "mobile": True,
+                    "bitness": "",
+                    "wow64": False,
+                },
+            },
+        )
+
+        # 3. Emular pantalla móvil y eventos táctiles reales
+        driver.execute_cdp_cmd(
+            "Emulation.setDeviceMetricsOverride",
+            {
+                "width": 412,
+                "height": 915,
+                "deviceScaleFactor": 2.625,
+                "mobile": True,
+                "screenOrientation": {"type": "portraitPrimary", "angle": 0},
+            },
+        )
+        driver.execute_cdp_cmd("Emulation.setTouchEmulationEnabled", {"enabled": True, "maxTouchPoints": 5})
+
+        # 4. Inyectar parches JS antes de que cualquier script de la página se ejecute
+        stealth_js = """
+        // Ocultar webdriver
+        Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+
+        // Alinear plataforma con Android (evita inconsistencia con Win32 / Linux x86_64)
+        Object.defineProperty(navigator, 'platform', { get: () => 'Linux armv81' });
+
+        // Simular soporte táctil coherente con móvil
+        Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 });
+
+        // Idiomas coherentes con acceptLanguage
+        Object.defineProperty(navigator, 'languages', { get: () => ['es-ES', 'es'] });
+
+        // Evitar que window.chrome falte en modo headless
+        if (!window.chrome) {
+            window.chrome = { runtime: {} };
+        }
+        """
+
+        driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {"source": stealth_js})
+    elif aleatorio_pc:
+        try:
+            ua_pc = UserAgent(os=['Windows'], browsers=['Chrome', 'Edge']).random
+        except Exception:
+            ua_pc = random.choice(USER_AGENTS_PC)
+        driver.execute_cdp_cmd(
+            "Network.setUserAgentOverride",
+            {
+                "userAgent": ua_pc,
+                "platform": "Win32",
+                "acceptLanguage": "es-ES,es;q=0.9",
+            },
+        )
+        log_consola("AGENT", f"(Menudeo PC) {ua_pc}", Fore.CYAN)
+    US = obtener_user_agent_actual()
+
+def inicio_sesion(Inicio, es_menudeo=False):
     from funciones_app import escribir, hacerClick
     global ip, US, inicioLinux
-    US = UserAgent().random
-    if not inicioLinux:
-        driver.get("https://www30.mercantilbanco.com/login")
-        inicioLinux = True
 
-    print(f'{Fore.YELLOW} Ejecutando navegador con Agente: {Style.RESET_ALL} {US} ')
-    
+    # se limpian las cookies cache y almacenamiento para menudeo
     driver.execute_cdp_cmd('Network.clearBrowserCookies', {})
     driver.execute_cdp_cmd('Network.clearBrowserCache', {})
-    driver.execute_script("window.localStorage.clear();")
-    driver.execute_script("window.sessionStorage.clear();")
-    driver.execute_cdp_cmd('Network.setUserAgentOverride', {"userAgent": US})
+    driver.execute_cdp_cmd('Storage.clearDataForOrigin', {
+        "origin": "https://www30.mercantilbanco.com",
+        "storageTypes": "local_storage,session_storage,indexeddb"
+    })
 
-    driver.refresh()
-    driver.get("about:blank") 
+    aplicar_user_agent(aleatorio_pc=es_menudeo)
+    # ===================================================================================================================
+    # Se desactivan las animaciones aun no se si colocarlo, es que me da errores cuando trata de mantener sesion activa
+    # ===================================================================================================================
+
+    # driver.execute_cdp_cmd("Page.enable", {})
+    # driver.execute_cdp_cmd(
+    #     "Emulation.setEmulatedMedia",
+    #     {"features": [{"name": "prefers-reduced-motion", "value": "reduce"}]},
+    # )
+
+    # setup_js = """
+    # (function() {
+    #     if (Element.prototype.animate) {
+    #         var orig = Element.prototype.animate;
+    #         Element.prototype.animate = function(kf, opts) {
+    #             opts = typeof opts === 'number' ? 0 : Object.assign({}, opts || {}, {duration: 0, delay: 0});
+    #             return orig.call(this, kf, opts);
+    #         };
+    #     }
+    #     var inject = function() {
+    #         var target = document.head || document.documentElement;
+    #         if (!target) return;
+    #         if (!document.getElementById('api-preconnect')) {
+    #             var pre = document.createElement('link');
+    #             pre.id = 'api-preconnect';
+    #             pre.rel = 'preconnect';
+    #             pre.href = 'https://apimbu.mercantilbanco.com';
+    #             pre.crossOrigin = 'anonymous';
+    #             target.appendChild(pre);
+    #         }
+    #         if (!document.getElementById('no-anim-style')) {
+    #             var s = document.createElement('style');
+    #             s.id = 'no-anim-style';
+    #             s.textContent = 'body{zoom:50%!important} *,*::before,*::after,.cdk-overlay-container,.cdk-overlay-container *{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important;} .overlay,.overlay--active{display:none!important;pointer-events:none!important;}';
+    #             document.documentElement.appendChild(s);
+    #         }
+    #     };
+    #     if (document.head || document.documentElement) inject();
+    #     else window.addEventListener('DOMContentLoaded', inject, { once: true });
+    # })();
+    # """
+    # driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {"source": setup_js})
+
+    # ABRE LA PAGINA DE INICIO DE SESION
     driver.get("https://www30.mercantilbanco.com/login")
-    driver.execute_script("document.body.style.zoom='50%'")
+    inicioLinux = True
+
+    # verificacion de si se inyectaron los estilos
+    # driver.execute_script(setup_js)
+    # inyectado = driver.execute_script("return !!document.getElementById('no-anim-style');")
+    # print("¿Estilos inyectados?:", inyectado)
 
     try:
-        print('iniciando sesion')
+        t_inicio = datetime.now()
+        log_consola("SESIÓN", "Iniciando sesión...", Fore.CYAN)
         if not escribir("#username", Inicio['usuario']):
             print('Error al ingresar el usuario')
             return False
@@ -254,6 +405,7 @@ def inicio_sesion(Inicio):
                 '//*[@id="mat-input-3"] | //*[@id="question-1"] | //*[contains(text(), "El tiempo de tu sesión ha finalizado.")]'
             ))
         )
+        log_consola("SESIÓN", f"Credenciales aceptadas en {(datetime.now() - t_inicio).total_seconds():.2f}s.", Fore.GREEN)
         return True
 
     except Exception as e:
@@ -263,7 +415,8 @@ def inicio_sesion(Inicio):
 def ResolverPreguntasSeguridad(Preguntas):
     from funciones_app import seleccionarElemento, escribir
     try:
-        print('resolviendo Preguntas de Seguridad')
+        t_seg = datetime.now()
+        log_consola("SEGURIDAD", "Resolviendo preguntas de seguridad...", Fore.CYAN)
         try:
             if Preguntas['PreguntaUnica']:
                 elemento = seleccionarElemento('//*[@id="mat-input-3"] | //*[contains(text(), "El tiempo de tu sesión ha finalizado.")] | //*[contains(text(), "¡Lamentamos las molestias ocasionadas!")] | //*[contains(text(), "Por tu seguridad hemos cerrado esta sesión.")]')
@@ -309,6 +462,7 @@ def ResolverPreguntasSeguridad(Preguntas):
             return False
      
         wait.until(EC.presence_of_element_located((By.XPATH, "/html/body/app/melp-standard-layout/div/div/melp-secure-access/melp-standard-card-layout/div/div/div[1]/div/div/melp-connection-type/form/div/div[2]"))).click()
+        log_consola("SEGURIDAD", f"Preguntas resueltas en {(datetime.now() - t_seg).total_seconds():.2f}s.", Fore.GREEN)
         return True
     except Exception:
         print('hubo un problema ingresando las preguntas de seguridad')
@@ -391,10 +545,10 @@ def mantenimiento():
     return False
 
 def ups():
-    from funciones_app import cerrarSesion
+    from funciones_app import hacerClick
     driver.find_element(By.XPATH, "//*[text()='Algo ha salido mal...']")
-    print(Fore.RED + '------        UPS         ------' + Style.RESET_ALL)
-    cerrarSesion()
+    print(f'{Fore.YELLOW}[AVISO] "Algo ha salido mal..." -> Presionando Continuar...{Style.RESET_ALL}')
+    hacerClick("//button[contains(., 'Regresar')]")
     return False 
 
 def NoDivisas():
@@ -443,6 +597,7 @@ def MercadoCerrado():
 def MercadoDivisas():
     global ErrorMD
     from funciones_app import cerrarSesion
+    t_md = datetime.now()
     try:
         respuesta = requests.head("https://www30.mercantilbanco.com/")
         xpath_mercado = "//*[contains(text(), 'Mercado de divisas')]"
@@ -450,7 +605,7 @@ def MercadoDivisas():
             EC.presence_of_element_located((By.XPATH, xpath_mercado))
         )
         driver.execute_script("arguments[0].click();", boton_mercado)
-        print(f'{Fore.CYAN}Desplegado: Mercado de Divisas{Style.RESET_ALL}')
+        log_consola("NAVEGACIÓN", "Desplegado: Mercado de Divisas", Fore.CYAN)
     except Exception as e:
         try: 
             VerMensaje()
@@ -466,14 +621,14 @@ def MercadoDivisas():
             EC.presence_of_element_located((By.XPATH, xpath_compra))
         )
         driver.execute_script("arguments[0].click();", boton_compra)
-        print(f'{Fore.GREEN}Éxito: Entrando a Compra de Divisas{Style.RESET_ALL}')
+        log_consola("NAVEGACIÓN", f"Entrando a Compra de Divisas ({(datetime.now() - t_md).total_seconds():.2f}s)", Fore.GREEN)
         return True
 
     except Exception as e:
-        print(f'{Fore.RED}No se pudo dar click en el botón de compra: {e}{Style.RESET_ALL}')
+        log_consola("ERROR", f"No se pudo dar click en Compra de Divisas: {str(e).splitlines()[0]}", Fore.RED)
         try: ups()
         except Exception: pass
-        return True
+        return False
 
 def VerMensaje():
     from funciones_app import cerrarSesion
@@ -482,9 +637,15 @@ def VerMensaje():
             EC.presence_of_element_located((By.XPATH, "/html/body/app/melp-standard-layout/div/div/melp-buy-foreign-currency/melp-standard-card-layout/div/div/div[1]/melp-in-card-error/div[1]/div[1]")),
             EC.presence_of_element_located((By.XPATH, "//*[@id='system-error']/div/div[1]/div[1]"))
         )).text).strip()
-        print(f'{Fore.RED} {Mensaje} {datetime.now().hour}:{datetime.now().minute} {Style.RESET_ALL}')
+        log_consola("MENSAJE", Mensaje, Fore.RED)
         
-        if any(frase in Mensaje for frase in ['En estos momentos no hay disponibilidad de divisas para realizar la operación. Código 9021', 'Algo ha salido mal...']):
+        if 'Algo ha salido mal...' in Mensaje:
+            from funciones_app import hacerClick
+            print(f'{Fore.YELLOW}[AVISO] "Algo ha salido mal..." -> Presionando Continuar...{Style.RESET_ALL}')
+            hacerClick("//button[contains(., 'Regresar')]")
+            return True
+
+        if 'En estos momentos no hay disponibilidad de divisas para realizar la operación. Código 9021' in Mensaje:
             cerrarSesion()
             return True
 
@@ -497,7 +658,7 @@ def VerMensaje():
 
 def compra(Datos):
     from funciones_app import ingresarMonto, clickComprar, llenarFormularioCompra
-    print(f"{Fore.GREEN} ------ INTENTANDO COMPRA: {Datos['nombre']} ------ {Style.RESET_ALL}")
+    log_consola("COMPRA", f"Iniciando intento para {Fore.WHITE}{Style.BRIGHT}{Datos['nombre']}{Style.RESET_ALL}...", Fore.CYAN + Style.BRIGHT)
     
     if Datos['mecanismo']['menudeo'][0] is not None:
         if not ingresarMonto(Datos['mecanismo']['menudeo'][0]):
@@ -527,14 +688,14 @@ def verificar_finalizacion(Datos, fecha_inicio):
             resultadoCompra = WebDriverWait(driver, 15).until(
                 EC.presence_of_element_located((By.XPATH, "//*[contains(text(), '¡Listo! Compra realizada') or contains(text(), 'fue exitosa') or contains(text(), 'no fue exitosa')]"))
             ).text
-            print(resultadoCompra)
+            log_consola("RESULTADO", f"{resultadoCompra} ({(datetime.now() - fecha_inicio).total_seconds():.2f}s)", Fore.YELLOW)
         except Exception:
-            print('no se encontro resultado compra')
+            log_consola("AVISO", "No se encontró el mensaje de resultado de compra.", Fore.YELLOW)
             resultadoCompra = ""
 
         if resultadoCompra in ["¡Listo! Compra realizada", "¡Listo! Tu compra fue exitosa."]:
             segundos = (datetime.now() - fecha_inicio).total_seconds()
-            print(f"{Fore.GREEN} ¡ÉXITO! {Datos['nombre']} compró en {segundos}s {Style.RESET_ALL}")
+            log_consola("ÉXITO", f"{Datos['nombre']} compró en {segundos:.2f}s", Fore.GREEN + Style.BRIGHT)
             driver.execute_script("document.body.style.zoom='100%'")
             driver.save_screenshot(os.path.join(rutaComprasExitosas, f"{Datos['nombre']} {datetime.now().date()}.png"))
             Telegram(f"------ Compra Exitosa con {Datos['nombre']} ------")
@@ -545,11 +706,11 @@ def verificar_finalizacion(Datos, fecha_inicio):
             try:
                 xpath_err_1 = '/html/body/app/melp-standard-layout/div/div/melp-buy-foreign-currency/melp-standard-card-layout/div/div/div[1]/div[1]/melp-finalize-transaction/div/div[2]/div/div[3]/div'
                 tipo_error = driver.find_element(By.XPATH, xpath_err_1).text
-                print(f"{Fore.RED} Compra no exitosa para {Datos['nombre']}: {tipo_error} {Style.RESET_ALL}")
+                log_consola("FALLO", f"{Datos['nombre']}: {tipo_error}", Fore.RED)
             except Exception:
                 if VerMensaje():
                     return False
-                print("No se pudo capturar el texto del error final.")
+                log_consola("AVISO", "No se pudo capturar el texto del error final.", Fore.YELLOW)
                 
             cerrarSesion()
             return False
