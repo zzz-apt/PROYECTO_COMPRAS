@@ -31,7 +31,7 @@ def seleccionarElemento(selector, time_wait=3):
 def hacerClick(selector, show=True):
     try:
         elemento = seleccionarElemento(selector)
-        # time.sleep(random.uniform(0.1, 0.3))
+        time.sleep(random.uniform(0.1, 0.3))
         elemento.click()
         return True
     except Exception as e:
@@ -85,19 +85,19 @@ def llenarFormularioCompra(Datos):
         mecanismo = ""
 
     try:
-        hacerClick('(//mat-select)[1]')
+        hacerClick('//*[@id="mat-select-value-0"]/span | (//mat-select)[1]')
     except Exception:
         log_consola("AVISO", "No se pudo hacer click en el select DESDE MI CUENTA", FUNCIONES.Fore.YELLOW)
 
     if Datos['cuenta'] == 'corriente':
         try:
-            hacerClick("//div[@role='listbox']//*[contains(text(), 'Cuenta Corriente')]")
+            hacerClick("//mat-option//*[contains(text(), 'Cuenta Corriente')]")
         except Exception:
             print('no se selecciono cuenta corriente')
 
     if Datos['cuenta'] == 'ahorro':
         try:
-            hacerClick("//div[@role='listbox']//*[contains(text(), 'Cuenta de Ahorro')]")
+            hacerClick("//mat-option//*[contains(text(), 'Cuenta de Ahorro')]")
         except Exception:
             print('no se selecciono cuenta ahorro')
 
@@ -159,7 +159,7 @@ def llenarFormularioCompra(Datos):
                     
                     if Datos['cuenta'] == 'corriente':
                         try:
-                            hacerClick("//div[@role='listbox']//*[contains(text(), 'Cuenta de Ahorro')]")
+                            hacerClick("//mat-option//*[contains(text(), 'Cuenta de Ahorro')]")
                             if not hacerClick('/html/body/app/melp-standard-layout/div/div/melp-buy-foreign-currency/melp-standard-card-layout/div/div/div[1]/div[2]/melp-button-wrapper/div/div[2]/button[2]'):
                                 verificacionBalance(Datos)
                                 cerrarSesion()
@@ -169,7 +169,7 @@ def llenarFormularioCompra(Datos):
 
                     if Datos['cuenta'] == 'ahorro':
                         try:
-                            hacerClick("//div[@role='listbox']//*[contains(text(), 'Cuenta Corriente')]")
+                            hacerClick("//mat-option//*[contains(text(), 'Cuenta Corriente')]")
                             if not hacerClick('/html/body/app/melp-standard-layout/div/div/melp-buy-foreign-currency/melp-standard-card-layout/div/div/div[1]/div[2]/melp-button-wrapper/div/div[2]/button[2]'):
                                 FUNCIONES.Telegram("------ No se pudo continuar por fondo insuficiente ------")
                                 verificacionBalance(Datos)
@@ -317,7 +317,7 @@ async def compraPuntualAsync(hora, minuto, nombre, monto):
     # Si aún no hemos llegado a la hora:minuto de apertura (ej. son las 8:50 y abre a las 9:00)
     if ahora < objetivo:
         segundos_espera = (objetivo - ahora).total_seconds()
-        log_consola("ESPERA", f"Apertura a las {FUNCIONES.Style.BRIGHT}{hora:02d}:{minuto:02d}{FUNCIONES.Style.RESET_ALL} para {FUNCIONES.Fore.CYAN}{nombre}{FUNCIONES.Style.RESET_ALL}...", FUNCIONES.Fore.YELLOW)
+        log_consola("ESPERA", f"Apertura a las {FUNCIONES.Style.BRIGHT}{hora:02d}:{minuto:02d}{FUNCIONES.Style.RESET_ALL} ({segundos_espera:.0f}s) para {FUNCIONES.Fore.CYAN}{nombre}{FUNCIONES.Style.RESET_ALL}...", FUNCIONES.Fore.YELLOW)
         while FUNCIONES.datetime.now() < objetivo:
             await asyncio.sleep(0.5)
 
@@ -403,7 +403,7 @@ async def ejecutarCicloCuentas(mostrar_config=True):
 
     session_bot = await FUNCIONES.MercantilSeleniumSession.get_instance()
 
-    # OJO Mostrar configuración real solo una vez al iniciar
+    # Mostrar configuración real solo una vez al iniciar
     if mostrar_config:
         FUNCIONES.aplicar_user_agent()
         ua_actual = FUNCIONES.obtener_user_agent_actual()
@@ -445,7 +445,7 @@ async def ejecutarCicloCuentas(mostrar_config=True):
 
         compra_exitosa = False
 
-        #  Solo Intervención , intenta en cada horario futuro hasta que logre comprar
+        # Caso 1: Solo Intervención (intenta en cada horario futuro hasta que logre comprar)
         if monto_intervencion is not None and monto_menudeo is None:
             horarios = [
                 (8, 20, 8, 30),   # 8:30 AM
@@ -470,7 +470,7 @@ async def ejecutarCicloCuentas(mostrar_config=True):
                 print(f"{FUNCIONES.Fore.YELLOW}Finalizaron todos los horarios de intervención para {nombre}.{FUNCIONES.Style.RESET_ALL}")
                 cuentasActivas.remove(cuenta)
 
-        # Menudeo (y opcionalmente Intervención a las 8:30)
+        # Caso 2: Menudeo (y opcionalmente Intervención a las 8:30)
         elif monto_menudeo is not None:
             exito_menudeo = await intentar_compra(
                 cuenta, nombre, 6, 3, 6, 5, monto_menudeo, session_bot, es_menudeo=True

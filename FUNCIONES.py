@@ -101,9 +101,12 @@ PROXYS = {
     'laptop_fernando' : 'socks5://100.80.146.29:1080'
 }
 
+# ==========================================
+# CONFIGURACIÓN RÁPIDA (PROXY Y TELÉFONO)
+# ==========================================
+PROXY_ACTIVO = 'local'  # Cambia por cualquier clave de PROXYS
 
-PROXY_ACTIVO = 'local' 
-USAR_USER_AGENT_TELEFONO = False  # True = emula teléfono y False = navegador normal
+USAR_USER_AGENT_TELEFONO = False  # True = emula teléfono | False = navegador normal
 USER_AGENT_TELEFONO = (
     "Mozilla/5.0 (Linux; Android 14; Pixel 8) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -133,7 +136,6 @@ wait = WebDriverWait(driver, MAX_WAIT_TIME)
 # ==========================================
 # GESTOR DE SESIÓN Y MONITOR ASÍNCRONO
 # ==========================================
-
 class MercantilSeleniumSession:
     _instance = None
 
@@ -211,6 +213,11 @@ class MercantilSeleniumSession:
             await asyncio.gather(self.tarea_monitor, return_exceptions=True)
 
 
+Estadisticas = {
+    'formulario' : 0,
+    'metodos' : [],
+    'horarios' : []
+}
 
 ip = None
 US = None
@@ -336,10 +343,8 @@ def inicio_sesion(Inicio, es_menudeo=False):
     })
 
     aplicar_user_agent(aleatorio_pc=es_menudeo)
-    # ===================================================================================================================
-    # Se desactivan las animaciones aun no se si colocarlo, es que me da errores cuando trata de mantener sesion activa
-    # ===================================================================================================================
 
+    # se desactivan las animaciones
     # driver.execute_cdp_cmd("Page.enable", {})
     # driver.execute_cdp_cmd(
     #     "Emulation.setEmulatedMedia",
@@ -514,7 +519,8 @@ def img(Datos):
             destinatarios.append((fer, f'💲 Compra Exitosa 💲 con {Datos["nombre"]}'))
         if Datos["CHAT_ID"] != ray:
             destinatarios.append((ray, f'💲 Compra Exitosa 💲 con {Datos["nombre"]}'))
-        destinatarios.append((Datos["CHAT_ID"], '💲 Compra Exitosa 💲'))
+        if Datos.get("CHAT_ID"):
+            destinatarios.append((Datos["CHAT_ID"], '💲 Compra Exitosa 💲'))
 
         for chat_id, caption in destinatarios:
             try:
