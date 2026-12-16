@@ -31,7 +31,7 @@ def seleccionarElemento(selector, time_wait=3):
 def hacerClick(selector, show=True):
     try:
         elemento = seleccionarElemento(selector)
-        time.sleep(random.uniform(0.1, 0.3))
+        # time.sleep(random.uniform(0.1, 0.3))
         elemento.click()
         return True
     except Exception as e:
